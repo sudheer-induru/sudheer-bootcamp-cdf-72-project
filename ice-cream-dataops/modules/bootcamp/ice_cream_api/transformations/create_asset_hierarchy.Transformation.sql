@@ -1,21 +1,12 @@
-externalId: create_asset_hierarchy
-name: Create Cognite Asset Hierarchy
-destination:
-  dataModel:
-    space: cdf_cdm
-    externalId: CogniteCore
-    version: v1
-    destinationType: CogniteAsset
-  instanceSpace: icapi_dm_space
-  type: instances
-ignoreNullFields: true
-isPublic: true
-conflictMode: upsert
-# Specify credentials separately like this:
-# You can also use different credentials for running the transformations than the credentials you use to deploy.
-authentication:
-  clientId: {{ icapi_extractors_client_id }}
-  clientSecret: {{ icapi_extractors_client_secret }}
-  tokenUri: {{ tokenUri }}
-  cdfProjectName: {{ cdfProjectName }}
-  scopes: {{ scopes }}
+select
+  `external_id` as externalId,
+  `name` as name,
+  `description` as description,
+  if(
+      `parent_external_id` == ''
+      OR `parent_external_id` == null,
+      null,
+      node_reference('icapi_dm_space', `parent_external_id`)
+  ) as parent
+  from
+  `ice-cream-factory-db`.`assets`
